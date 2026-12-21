@@ -1,4 +1,4 @@
-# EPUB Studio
+# <picture><source media="(prefers-color-scheme: dark)" srcset="src/main/resources/META-INF/pluginIcon_dark.svg"><img src="src/main/resources/META-INF/pluginIcon.svg" width="36" height="36" alt=""></picture> EPUB Studio
 
 Read EPUB books in a JetBrains IDE editor tab, with a proper reading view and (soon) an image
 viewer you can zoom and pan.

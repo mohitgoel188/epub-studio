@@ -18,6 +18,47 @@ viewer you can zoom and pan.
 - **Safe by default**: scripts inside books never run, the reader cannot load anything from the network, and links that leave the book open in your browser only after you confirm
 <!-- Plugin description end -->
 
+## Features
+
+![Reading in a PyCharm editor tab](docs/media/marketplace/1-overview.png)
+
+### Read in an editor tab
+
+Pages in one or two columns, or continuous scrolling; ←/→ to turn pages; a contents sidebar and a
+progress slider. Your place in every book is remembered.
+
+![Reading and the table of contents](docs/media/1-reading.gif)
+
+### Zoom into any picture
+
+Click a picture: wheel or pinch zooms toward the cursor, drag pans, double-click toggles fit and
+2×, ←/→ steps through the chapter's pictures. Copy or save the image.
+
+![Image viewer](docs/media/2-image-viewer.gif)
+
+### Reading themes
+
+Follow your IDE colours, or pick Light, Paper, Sepia, Mint, Dusk or Night. Every preset has at
+least 7:1 contrast (WCAG AAA). Fonts, text size, line spacing and width are adjustable too.
+
+![Reading themes](docs/media/3-reading-themes.gif)
+
+### Search
+
+`/` or ⌘F searches the whole book; matches are listed by chapter and outlined on the page.
+
+![Search](docs/media/4-search.gif)
+
+### Highlights and bookmarks
+
+Select text to highlight it in one of four colours, or copy it with a citation. `b` bookmarks the
+page. Both are listed in the Notes tab and saved next to the book.
+
+![Highlights and bookmarks](docs/media/5-highlights.gif)
+
+The demo book in these pictures is invented for this purpose: `docs/demo/lighthouse-handbook.epub`
+(`python3 scripts/make_demo_epub.py`).
+
 ## Status
 
 Phases 0–3 done: reader tab, reading features, image viewer, search, highlights and bookmarks,

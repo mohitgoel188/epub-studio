@@ -6,17 +6,20 @@ viewer you can zoom and pan.
 <!-- Plugin description -->
 **EPUB Studio** opens `.epub` files in an editor tab, like any other file in your project.
 
-- Real reading view: two-column pages or continuous scrolling, rendered by foliate-js
+- **Real reading view**: one or two columns of pages, or continuous scrolling, rendered by foliate-js
+- **Image viewer**: click any picture for a full-screen view. Wheel or pinch zooms toward the cursor, drag pans, double-click toggles fit and 2×, ←/→ steps through the chapter's images, and you can copy or save the image
+- **Table of contents** sidebar that follows where you are, plus a progress slider to jump anywhere
+- **Remembers your place** in every book, across restarts
+- **Reading settings**: font (the book's own, serif or sans), text size, line spacing, text width, justification
 - Follows your IDE colour scheme, light or dark
 - Keyboard page turns: ←/→, Page Up/Down, Space and Shift+Space
-- Safe by default: scripts inside books never run, and the reader cannot load anything from the network
-
-Coming next: table of contents, remembering your place, and a full-screen image viewer with zoom and pan.
+- **Safe by default**: scripts inside books never run, the reader cannot load anything from the network, and links that leave the book open in your browser only after you confirm
 <!-- Plugin description end -->
 
 ## Status
 
-Phase 0 (feasibility): a `.epub` opens in its own editor tab and renders. See [docs/PLAN.md](docs/PLAN.md).
+Phases 0–2 done: reader tab, reading features, image viewer. Next: search, bookmarks and
+highlights. See [docs/PLAN.md](docs/PLAN.md).
 
 ## Install from the local channel
 

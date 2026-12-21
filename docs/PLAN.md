@@ -16,10 +16,10 @@ blocks book scripts and all network access.
 
 0. **Feasibility — done.** `.epub` opens in a reader tab and renders (verified in the sandbox
    IDE and in a browser under the same CSP). Pages/scroll toggle, keyboard turns, IDE theme sync.
-1. **Basic reader.** TOC sidebar, remember position per book (CFI in IDE state), font / size /
+1. **Basic reader — done (0.2.0).** TOC sidebar, remember position per book (CFI in IDE state), font / size /
    line spacing / margins settings, progress bar, go-to-percent, link handling (internal links,
    external links open in the system browser after confirmation).
-2. **Images.** Hover outline on images; click → full-screen viewer: wheel/pinch zoom to cursor,
+2. **Images — done (0.2.0, hand-rolled zoom maths in `webview/src/viewport.ts` instead of a library).** Hover outline on images; click → full-screen viewer: wheel/pinch zoom to cursor,
    drag pan, fit / 1:1, double-click zoom, ←/→ through the chapter's images, Esc to close;
    right-click copy image / save as. SVG and fixed-layout books. Library: @panzoom/panzoom (MIT).
 3. **Extras.** Full-book search, bookmarks and highlights in a `<book>.epub.reader.json` sidecar,

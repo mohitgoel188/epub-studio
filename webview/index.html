@@ -8,18 +8,55 @@
   </head>
   <body>
     <header id="bar">
+      <button id="toc-toggle" type="button" title="Table of contents" aria-pressed="false">☰</button>
       <button id="prev" type="button" title="Previous page (←)">‹</button>
       <div id="titles">
         <span id="book-title"></span>
         <span id="chapter"></span>
       </div>
       <span id="progress"></span>
-      <button id="flow" type="button" title="Switch between pages and scrolling">Scroll</button>
+      <button id="settings-toggle" type="button" title="Reading settings" aria-expanded="false">Aa</button>
       <button id="next" type="button" title="Next page (→)">›</button>
     </header>
-    <main id="stage">
-      <p id="status">Opening…</p>
-    </main>
+    <div id="body">
+      <aside id="toc" hidden aria-label="Table of contents"></aside>
+      <main id="stage">
+        <p id="status">Opening…</p>
+      </main>
+    </div>
+    <footer id="foot">
+      <input id="scrubber" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in book" />
+    </footer>
+
+    <form id="settings" hidden aria-label="Reading settings">
+      <fieldset>
+        <legend>Layout</legend>
+        <div class="seg" data-key="flow">
+          <button type="button" data-value="paginated">Pages</button>
+          <button type="button" data-value="scrolled">Scroll</button>
+        </div>
+        <div class="seg" data-key="columns">
+          <button type="button" data-value="1">1 column</button>
+          <button type="button" data-value="2">2 columns</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Font</legend>
+        <div class="seg" data-key="font">
+          <button type="button" data-value="publisher">Book</button>
+          <button type="button" data-value="serif">Serif</button>
+          <button type="button" data-value="sans">Sans</button>
+        </div>
+      </fieldset>
+      <div class="step" data-key="fontScale"><span>Text size</span><button type="button" data-dir="-1">−</button><output></output><button type="button" data-dir="1">+</button></div>
+      <div class="step" data-key="lineHeight"><span>Line spacing</span><button type="button" data-dir="-1">−</button><output></output><button type="button" data-dir="1">+</button></div>
+      <div class="step" data-key="maxWidth"><span>Text width</span><button type="button" data-dir="-1">−</button><output></output><button type="button" data-dir="1">+</button></div>
+      <label class="check"><input type="checkbox" data-key="justify" /> Justify text</label>
+      <button id="settings-reset" type="button">Reset to defaults</button>
+    </form>
+
+    <div id="lightbox" role="dialog" aria-label="Image viewer"></div>
+    <div id="toast" role="status" hidden></div>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

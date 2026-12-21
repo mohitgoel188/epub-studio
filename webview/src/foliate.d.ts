@@ -14,7 +14,7 @@ declare module "foliate-js/view.js" {
 
   export interface RelocateDetail {
     fraction: number;
-    tocItem?: { label?: string };
+    tocItem?: { label?: string; href?: string };
     cfi?: string;
   }
 
@@ -31,5 +31,7 @@ declare module "foliate-js/view.js" {
     goRight(): Promise<void>;
     prev(): Promise<void>;
     next(): Promise<void>;
+    goTo(target: string): Promise<unknown>;
+    goToFraction(fraction: number): Promise<void>;
   }
 }

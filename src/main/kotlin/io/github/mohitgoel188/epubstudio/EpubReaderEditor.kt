@@ -1,7 +1,7 @@
 package io.github.mohitgoel188.epubstudio
 
-import com.intellij.notification.NotificationGroupManager
-import com.intellij.notification.NotificationType
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.editor.colors.EditorColorsListener
@@ -27,6 +27,9 @@ import javax.swing.SwingConstants
 /**
  * The reader tab: a JCEF browser showing the bundled webview at [ReaderRoutes.INDEX_URL], which
  * fetches this tab's book from [ReaderRoutes.BOOK_PATH]. Both are served by [ReaderRequestHandler].
+ *
+ * Bridge: the page posts [HostMessage]s to `window.__host`; the IDE calls `window.epubStudio.*`.
+ * On `ready` the IDE sends `start` with the theme, the stored settings and the saved position.
  */
 class EpubReaderEditor(
     private val project: Project,
@@ -38,6 +41,8 @@ class EpubReaderEditor(
         "EPUB Studio needs the IDE's built-in browser (JCEF), which is not available in this IDE.",
         SwingConstants.CENTER,
     )
+    private val actions = ReaderActions(project, file)
+    private val store get() = ReaderStateService.getInstance()
 
     init {
         browser?.let(::install)
@@ -72,15 +77,34 @@ class EpubReaderEditor(
         )
 
         project.messageBus.connect(this).subscribe(EditorColorsManager.TOPIC, EditorColorsListener { pushTheme() })
-        b.loadURL(ReaderRoutes.INDEX_URL)
+        b.loadURL(ReaderRoutes.INDEX_URL + "?host")
     }
 
+    /** Runs on a JCEF thread: state updates are cheap; anything with UI goes to the EDT. */
     private fun handle(message: HostMessage) {
         when (message) {
-            HostMessage.Ready -> pushTheme()
+            HostMessage.Ready -> {
+                val options = startOptions()
+                thisLogger().info("EPUB Studio starting ${file.name} (saved position: ${options.has("lastLocation")})")
+                call("start", options.toString())
+            }
             is HostMessage.Opened -> thisLogger().info("EPUB Studio opened ${file.path} (\"${message.title}\")")
-            is HostMessage.Error -> reportError(message.message)
+            is HostMessage.Relocate -> store.rememberPosition(file.url, message.cfi)
+            is HostMessage.Settings -> store.rememberSettings(message.json)
+            is HostMessage.Error -> onEdt { actions.reportError(message.message) }
+            is HostMessage.OpenLink -> onEdt { actions.openLink(message.href) }
+            is HostMessage.CopyImage -> onEdt { actions.copyImage(message.dataUrl) }
+            is HostMessage.SaveImage -> onEdt { actions.saveImage(message.name, message.dataUrl) }
         }
+    }
+
+    private fun startOptions(): JsonObject = JsonObject().apply {
+        add("theme", ReaderTheme.current())
+        store.settingsJson()
+            ?.let { runCatching { JsonParser.parseString(it) }.getOrNull() }
+            ?.takeIf { it.isJsonObject }
+            ?.let { add("settings", it) }
+        store.position(file.url)?.let { addProperty("lastLocation", it) }
     }
 
     private fun pushTheme() = call("setTheme", ReaderTheme.current().toString())
@@ -88,19 +112,12 @@ class EpubReaderEditor(
     /** Calls `window.epubStudio.<function>(<jsonArgument>)` in the page, on the EDT. */
     private fun call(function: String, jsonArgument: String) {
         val b = browser ?: return
-        ApplicationManager.getApplication().invokeLater {
-            if (project.isDisposed) return@invokeLater
-            b.cefBrowser.executeJavaScript("window.epubStudio?.$function($jsonArgument);", b.cefBrowser.url, 0)
-        }
+        onEdt { b.cefBrowser.executeJavaScript("window.epubStudio?.$function($jsonArgument);", b.cefBrowser.url, 0) }
     }
 
-    private fun reportError(message: String) {
-        thisLogger().warn("EPUB Studio could not show ${file.path}: $message")
+    private fun onEdt(action: () -> Unit) {
         ApplicationManager.getApplication().invokeLater {
-            if (project.isDisposed) return@invokeLater
-            NotificationGroupManager.getInstance().getNotificationGroup(NOTIFICATION_GROUP)
-                .createNotification("Could not open ${file.name}", message, NotificationType.ERROR)
-                .notify(project)
+            if (!project.isDisposed) action()
         }
     }
 
@@ -114,8 +131,4 @@ class EpubReaderEditor(
     override fun removePropertyChangeListener(listener: PropertyChangeListener) {}
     override fun getFile(): VirtualFile = file
     override fun dispose() {}
-
-    private companion object {
-        const val NOTIFICATION_GROUP = "EPUB Studio"
-    }
 }

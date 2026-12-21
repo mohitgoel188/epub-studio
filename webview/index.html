@@ -8,18 +8,33 @@
   </head>
   <body>
     <header id="bar">
-      <button id="toc-toggle" type="button" title="Table of contents" aria-pressed="false">☰</button>
+      <button id="toc-toggle" class="icon" type="button" title="Contents, search and notes" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12"/></svg></button>
       <button id="prev" type="button" title="Previous page (←)">‹</button>
       <div id="titles">
         <span id="book-title"></span>
         <span id="chapter"></span>
       </div>
       <span id="progress"></span>
+      <button id="search-toggle" class="icon" type="button" title="Search the book (/ or ⌘F)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></button>
+      <button id="bookmark-toggle" class="icon" type="button" title="Bookmark this page (b)" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z"/></svg></button>
       <button id="settings-toggle" type="button" title="Reading settings" aria-expanded="false">Aa</button>
       <button id="next" type="button" title="Next page (→)">›</button>
     </header>
     <div id="body">
-      <aside id="toc" hidden aria-label="Table of contents"></aside>
+      <aside id="sidebar" hidden>
+        <nav class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="toc" aria-selected="true">Contents</button>
+          <button type="button" role="tab" data-tab="search" aria-selected="false">Search</button>
+          <button type="button" role="tab" data-tab="notes" aria-selected="false">Notes</button>
+        </nav>
+        <div id="toc" class="tab-panel" role="tabpanel" aria-label="Table of contents"></div>
+        <div id="search" class="tab-panel" role="tabpanel" hidden>
+          <input id="search-input" type="search" placeholder="Search the book, then Enter" autocomplete="off" />
+          <p id="search-status"></p>
+          <div id="search-results"></div>
+        </div>
+        <div id="notes" class="tab-panel" role="tabpanel" aria-label="Bookmarks and highlights" hidden></div>
+      </aside>
       <main id="stage">
         <p id="status">Opening…</p>
       </main>
@@ -29,6 +44,18 @@
     </footer>
 
     <form id="settings" hidden aria-label="Reading settings">
+      <fieldset>
+        <legend>Theme</legend>
+        <div class="seg themes" data-key="theme">
+          <button type="button" data-value="ide" title="Follow IDE">IDE</button>
+          <button type="button" data-value="light" title="Light">Aa</button>
+          <button type="button" data-value="paper" title="Paper">Aa</button>
+          <button type="button" data-value="sepia" title="Sepia">Aa</button>
+          <button type="button" data-value="mint" title="Mint">Aa</button>
+          <button type="button" data-value="dusk" title="Dusk">Aa</button>
+          <button type="button" data-value="night" title="Night">Aa</button>
+        </div>
+      </fieldset>
       <fieldset>
         <legend>Layout</legend>
         <div class="seg" data-key="flow">
@@ -55,6 +82,7 @@
       <button id="settings-reset" type="button">Reset to defaults</button>
     </form>
 
+    <div id="selection-menu" role="menu"></div>
     <div id="lightbox" role="dialog" aria-label="Image viewer"></div>
     <div id="toast" role="status" hidden></div>
     <script type="module" src="./src/main.ts"></script>

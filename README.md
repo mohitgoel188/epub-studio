@@ -8,18 +8,23 @@ viewer you can zoom and pan.
 
 - **Real reading view**: one or two columns of pages, or continuous scrolling, rendered by foliate-js
 - **Image viewer**: click any picture for a full-screen view. Wheel or pinch zooms toward the cursor, drag pans, double-click toggles fit and 2×, ←/→ steps through the chapter's images, and you can copy or save the image
+- **Reading themes**: Light, Paper, Sepia, Mint, Dusk and Night, all with comfortable contrast, or follow your IDE colours
+- **Search** the whole book, with every match listed by chapter and outlined on the page
+- **Highlights** in four colours and **bookmarks**, listed in a Notes panel; copy a passage with or without a citation
 - **Table of contents** sidebar that follows where you are, plus a progress slider to jump anywhere
 - **Remembers your place** in every book, across restarts
 - **Reading settings**: font (the book's own, serif or sans), text size, line spacing, text width, justification
-- Follows your IDE colour scheme, light or dark
 - Keyboard page turns: ←/→, Page Up/Down, Space and Shift+Space
 - **Safe by default**: scripts inside books never run, the reader cannot load anything from the network, and links that leave the book open in your browser only after you confirm
 <!-- Plugin description end -->
 
 ## Status
 
-Phases 0–2 done: reader tab, reading features, image viewer. Next: search, bookmarks and
-highlights. See [docs/PLAN.md](docs/PLAN.md).
+Phases 0–3 done: reader tab, reading features, image viewer, search, highlights and bookmarks,
+reading themes. Next: release. See [docs/PLAN.md](docs/PLAN.md).
+
+Bookmarks and highlights are saved next to the book as `<book>.epub.reader.json`, so they travel
+with it. Reading positions and settings are saved in the IDE (`epub-studio.xml`).
 
 ## Install from the local channel
 

@@ -11,6 +11,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
+import java.awt.datatransfer.StringSelection
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import javax.imageio.ImageIO
@@ -26,6 +27,10 @@ class ReaderActions(private val project: Project, private val book: VirtualFile)
             return
         }
         CopyPasteManager.getInstance().setContents(ImageTransferable(image))
+    }
+
+    fun copyText(text: String) {
+        CopyPasteManager.getInstance().setContents(StringSelection(text))
     }
 
     fun saveImage(suggestedName: String, dataUrl: String) {
@@ -61,6 +66,14 @@ class ReaderActions(private val project: Project, private val book: VirtualFile)
             Messages.getQuestionIcon(),
         )
         if (answer == Messages.YES) BrowserUtil.browse(href)
+    }
+
+    fun reportAnnotationsNotSaved(where: String, reason: String?) {
+        notify(
+            "Bookmarks and highlights not saved",
+            "Could not write $where${reason?.let { ": $it" }.orEmpty()}",
+            NotificationType.WARNING,
+        )
     }
 
     fun reportError(message: String) {

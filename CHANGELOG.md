@@ -6,6 +6,16 @@
 
 ### Added
 
+- Reading themes: Light, Paper, Sepia, Mint, Dusk, Night (all ≥ 7:1 contrast) or follow the IDE
+- Full-book search (`/` or ⌘F) with results by chapter, outlined in the page
+- Highlights in four colours and bookmarks (`b`), listed in a Notes tab; saved next to the book
+  in `<book>.epub.reader.json`
+- Copy a selection, or copy it with a citation (“passage” — Book, Chapter)
+
+## [0.2.0]
+
+### Added
+
 - Image viewer: click a picture to open it full screen; wheel/pinch zoom to the cursor, drag to
   pan, double-click fit/2×, Fit and 1:1 buttons, ←/→ between images, copy and save
 - Table of contents sidebar that tracks the current chapter; progress slider

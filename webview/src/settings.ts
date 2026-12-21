@@ -1,8 +1,11 @@
 /** Reading preferences. Owned by the page; the IDE stores them as an opaque JSON string. */
+import { READING_THEMES, type ReadingTheme } from "./theme";
+
 export type Flow = "paginated" | "scrolled";
 export type FontChoice = "publisher" | "serif" | "sans";
 
 export interface ReaderSettings {
+  theme: ReadingTheme;
   flow: Flow;
   columns: 1 | 2;
   fontScale: number; // percent of the book's own size
@@ -13,6 +16,7 @@ export interface ReaderSettings {
 }
 
 export const DEFAULT_SETTINGS: ReaderSettings = Object.freeze({
+  theme: "ide",
   flow: "paginated",
   columns: 2,
   fontScale: 100,
@@ -38,6 +42,7 @@ export function normaliseSettings(raw: unknown): ReaderSettings {
   const s = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const d = DEFAULT_SETTINGS;
   return {
+    theme: READING_THEMES.includes(s.theme as ReadingTheme) ? (s.theme as ReadingTheme) : d.theme,
     flow: s.flow === "scrolled" ? "scrolled" : "paginated",
     columns: s.columns === 1 ? 1 : 2,
     fontScale: Math.round(clamp(s.fontScale, LIMITS.fontScale.min, LIMITS.fontScale.max, d.fontScale)),

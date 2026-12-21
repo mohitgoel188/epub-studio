@@ -43,6 +43,10 @@ class EpubReaderEditor(
     )
     private val actions = ReaderActions(project, file)
     private val store get() = ReaderStateService.getInstance()
+    private val annotations = AnnotationStore.forBook(file)
+
+    @Volatile
+    private var annotationWriteFailed = false
 
     init {
         browser?.let(::install)
@@ -95,6 +99,8 @@ class EpubReaderEditor(
             is HostMessage.OpenLink -> onEdt { actions.openLink(message.href) }
             is HostMessage.CopyImage -> onEdt { actions.copyImage(message.dataUrl) }
             is HostMessage.SaveImage -> onEdt { actions.saveImage(message.name, message.dataUrl) }
+            is HostMessage.CopyText -> onEdt { actions.copyText(message.text) }
+            is HostMessage.Annotations -> saveAnnotations(message.json)
         }
     }
 
@@ -105,6 +111,18 @@ class EpubReaderEditor(
             ?.takeIf { it.isJsonObject }
             ?.let { add("settings", it) }
         store.position(file.url)?.let { addProperty("lastLocation", it) }
+        annotations.read()?.let { add("annotations", it) }
+    }
+
+    /** Writes off the EDT; a failure is reported once per tab, not on every highlight. */
+    private fun saveAnnotations(json: String) {
+        ApplicationManager.getApplication().executeOnPooledThread {
+            val result = annotations.write(json)
+            if (result.isFailure && !annotationWriteFailed) {
+                annotationWriteFailed = true
+                onEdt { actions.reportAnnotationsNotSaved(annotations.describe(), result.exceptionOrNull()?.message) }
+            }
+        }
     }
 
     private fun pushTheme() = call("setTheme", ReaderTheme.current().toString())

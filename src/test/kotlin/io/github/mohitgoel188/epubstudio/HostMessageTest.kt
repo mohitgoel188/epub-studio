@@ -48,6 +48,17 @@ class HostMessageTest {
     }
 
     @Test
+    fun copyTextAndAnnotations() {
+        assertEquals(HostMessage.CopyText("“a” — B"), HostMessage.parse("""{"type":"copy-text","text":"“a” — B"}"""))
+        assertNull(HostMessage.parse("""{"type":"copy-text","text":""}"""))
+        assertEquals(
+            HostMessage.Annotations("""{"version":1,"bookmarks":[]}"""),
+            HostMessage.parse("""{"type":"annotations","annotations":{"version":1,"bookmarks":[]}}"""),
+        )
+        assertNull(HostMessage.parse("""{"type":"annotations","annotations":[]}"""))
+    }
+
+    @Test
     fun ignoresAnythingElse() {
         assertNull(HostMessage.parse("""{"type":"launch-missiles"}"""))
         assertNull(HostMessage.parse("""[1,2]"""))

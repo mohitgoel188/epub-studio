@@ -22,9 +22,12 @@ cd webview && npm run build && node scripts-harness.mjs   # browser check, same 
   - `ReaderRequestHandler` — serves those URLs from the jar / the book file
   - `HostMessage` — page → IDE messages (untrusted: validated and size-capped); `ReaderTheme`
   - `ReaderStateService` — app-level `epub-studio.xml`: per-book CFI (capped LRU) + settings JSON
-  - `ReaderActions` — copy/save image, confirmed external links (`LinkPolicy`), error notifications
+  - `AnnotationStore` — bookmarks/highlights sidecar `<book>.epub.reader.json` (atomic write)
+  - `ReaderActions` — copy text, copy/save image, confirmed external links (`LinkPolicy`), error notifications
 - `webview/src/` — `main.ts` wiring; `lightbox.ts` image viewer over pure `viewport.ts` maths;
-  `images.ts` finds book pictures; `toc.ts`, `settings.ts` + `settingsPanel.ts`. In the IDE the
+  `images.ts` finds book pictures; `toc.ts`, `settings.ts` + `settingsPanel.ts`; `theme.ts`
+  reading-theme presets (tests enforce ≥ 7:1 contrast); `annotations.ts` (pure data) + `notes.ts`
+  (overlayer drawing, selection menu, sidecar sync); `searchPanel.ts`. In the IDE the
   page loads with `?host` and waits for `epubStudio.start(...)`; in the harness it starts at once.
 - `webview/` — reader page. `foliate-js` pinned to a git commit; its PDF module is stubbed in
   `vite.config.ts`. Built into `build/webview-resources/webview/` (never into `src/`).

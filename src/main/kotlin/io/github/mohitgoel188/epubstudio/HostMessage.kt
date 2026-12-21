@@ -33,7 +33,15 @@ sealed interface HostMessage {
     /** "Save image": the original image bytes as a data: URL, and a suggested file name. */
     data class SaveImage(val name: String, val dataUrl: String) : HostMessage
 
+    /** "Copy" / "Copy with citation" on selected text. */
+    data class CopyText(val text: String) : HostMessage
+
+    /** Bookmarks and highlights changed; [json] is the page's whole annotations object. */
+    data class Annotations(val json: String) : HostMessage
+
     companion object {
+        const val MAX_COPY_TEXT_LENGTH = 200_000
+        const val MAX_ANNOTATIONS_LENGTH = 4 * 1024 * 1024
         const val MAX_CFI_LENGTH = 4_000
         const val MAX_SETTINGS_LENGTH = 4_000
         const val MAX_HREF_LENGTH = 4_000
@@ -54,6 +62,12 @@ sealed interface HostMessage {
                 "open-link" -> obj.string("href")?.takeIf { it.length <= MAX_HREF_LENGTH }?.let(::OpenLink)
                 "copy-image" -> obj.string("dataUrl")?.let(::CopyImage)
                 "save-image" -> obj.string("dataUrl")?.let { SaveImage(obj.string("name").orEmpty(), it) }
+                "copy-text" -> obj.string("text")?.takeIf { it.isNotEmpty() && it.length <= MAX_COPY_TEXT_LENGTH }?.let(::CopyText)
+                "annotations" -> obj.get("annotations")
+                    ?.takeIf { it.isJsonObject }
+                    ?.toString()
+                    ?.takeIf { it.length <= MAX_ANNOTATIONS_LENGTH }
+                    ?.let(::Annotations)
                 else -> null
             }
         }

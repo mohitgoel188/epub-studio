@@ -1,3 +1,4 @@
+import type { Annotations } from "./annotations";
 import type { ReaderSettings } from "./settings";
 
 /** Page → IDE messages, sent through `window.__host` (injected by EpubReaderEditor). */
@@ -9,7 +10,9 @@ export type HostMessage =
   | { type: "settings"; settings: ReaderSettings }
   | { type: "open-link"; href: string }
   | { type: "copy-image"; dataUrl: string }
-  | { type: "save-image"; name: string; dataUrl: string };
+  | { type: "save-image"; name: string; dataUrl: string }
+  | { type: "copy-text"; text: string }
+  | { type: "annotations"; annotations: Annotations };
 
 export interface Theme {
   dark: boolean;
@@ -22,6 +25,7 @@ export interface StartOptions {
   theme?: Partial<Theme>;
   settings?: unknown;
   lastLocation?: string | null;
+  annotations?: unknown;
 }
 
 /** IDE → page calls (see EpubReaderEditor.call). */

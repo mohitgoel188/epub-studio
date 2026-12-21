@@ -1,5 +1,48 @@
 import type { Theme } from "./host";
 
+/** Reading surfaces. "ide" follows the IDE's editor colours; the others are fixed palettes. */
+export const READING_THEMES = ["ide", "light", "paper", "sepia", "mint", "dusk", "night"] as const;
+export type ReadingTheme = (typeof READING_THEMES)[number];
+
+export const THEME_LABELS: Record<ReadingTheme, string> = {
+  ide: "Follow IDE",
+  light: "Light",
+  paper: "Paper",
+  sepia: "Sepia",
+  mint: "Mint",
+  dusk: "Dusk",
+  night: "Night",
+};
+
+/** Palettes chosen for long reading: softer than pure black on white, contrast ≥ 7:1 (WCAG AAA). */
+export const PRESETS: Record<Exclude<ReadingTheme, "ide">, Theme> = {
+  light: { dark: false, background: "#ffffff", foreground: "#1d1d1f" },
+  paper: { dark: false, background: "#f8f5ee", foreground: "#2b2925" },
+  sepia: { dark: false, background: "#f1e7d0", foreground: "#4a3a28" },
+  mint: { dark: false, background: "#e3efe3", foreground: "#1f3324" },
+  dusk: { dark: true, background: "#3a3b3f", foreground: "#e2e2e4" },
+  night: { dark: true, background: "#121212", foreground: "#c9c9c9" },
+};
+
+/** The colours to read with: a preset, or the IDE's own when the choice is "ide". */
+export function resolveTheme(choice: ReadingTheme, ide: Theme): Theme {
+  return choice === "ide" ? ide : PRESETS[choice];
+}
+
+/** WCAG relative-luminance contrast ratio of two hex colours. */
+export function contrastRatio(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const full = hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex;
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(full.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
 const HEX_COLOUR = /^#[0-9a-fA-F]{3,8}$/;
 
 /** Only well-formed hex colours reach CSS; anything else falls back to the default. */

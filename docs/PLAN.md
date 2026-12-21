@@ -22,7 +22,7 @@ blocks book scripts and all network access.
 2. **Images — done (0.2.0, hand-rolled zoom maths in `webview/src/viewport.ts` instead of a library).** Hover outline on images; click → full-screen viewer: wheel/pinch zoom to cursor,
    drag pan, fit / 1:1, double-click zoom, ←/→ through the chapter's images, Esc to close;
    right-click copy image / save as. SVG and fixed-layout books. Library: @panzoom/panzoom (MIT).
-3. **Extras.** Full-book search, bookmarks and highlights in a `<book>.epub.reader.json` sidecar,
+3. **Extras — done (0.3.0), plus reading themes (Light/Paper/Sepia/Mint/Dusk/Night).** Full-book search, bookmarks and highlights in a `<book>.epub.reader.json` sidecar,
    copy passage with citation.
 4. **Release.** README media, GitHub release, Marketplace later (signing + token).
 

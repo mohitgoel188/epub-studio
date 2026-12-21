@@ -144,7 +144,12 @@ intellijPlatform {
     }
 
     publishing {
-        token = providers.environmentVariable("PUBLISH_TOKEN")
+        // Local: JET_BRAINS_TOKEN. CI: the PUBLISH_TOKEN secret.
+        token = providers.environmentVariable("JET_BRAINS_TOKEN")
+            .orElse(providers.environmentVariable("PUBLISH_TOKEN"))
+        // A pre-release label (1.2.0-beta.1) publishes to that channel; plain versions go to Stable.
+        channels = providers.gradleProperty("pluginVersion")
+            .map { listOf(it.substringAfter('-', "").substringBefore('.').ifEmpty { "default" }) }
     }
 
     pluginVerification {
@@ -175,6 +180,15 @@ kover {
 tasks {
     wrapper {
         gradleVersion = providers.gradleProperty("gradleVersion").get()
+    }
+
+    publishPlugin {
+        dependsOn(verifyPluginProjectConfiguration)
+    }
+
+    // Version headings in CHANGELOG.md are written by hand; patching would add a duplicate.
+    patchChangelog {
+        onlyIf { System.getenv("CI") != null }
     }
 }
 

@@ -4,7 +4,7 @@ Read EPUB books in a JetBrains IDE editor tab, with a proper reading view and (s
 viewer you can zoom and pan.
 
 <!-- Plugin description -->
-**EPUB Studio** opens `.epub` files in an editor tab, like any other file in your project.
+**EPUB Studio** is an EPUB e-book reader for PyCharm, IntelliJ IDEA and other JetBrains IDEs: it opens `.epub` files in an editor tab, like any other file in your project.
 
 - **Real reading view**: one or two columns of pages, or continuous scrolling, rendered by foliate-js
 - **Image viewer**: click any picture for a full-screen view. Wheel or pinch zooms toward the cursor, drag pans, double-click toggles fit and 2×, ←/→ steps through the chapter's images, and you can copy or save the image
@@ -16,6 +16,8 @@ viewer you can zoom and pan.
 - **Reading settings**: font (the book's own, serif or sans), text size, line spacing, text width, justification
 - Keyboard page turns: ←/→, Page Up/Down, Space and Shift+Space
 - **Safe by default**: scripts inside books never run, the reader cannot load anything from the network, and links that leave the book open in your browser only after you confirm
+
+Source code and issues: [github.com/mohitgoel188/epub-studio](https://github.com/mohitgoel188/epub-studio)
 <!-- Plugin description end -->
 
 ## Features

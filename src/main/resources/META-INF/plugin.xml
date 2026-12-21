@@ -2,7 +2,7 @@
 <idea-plugin>
     <id>io.github.mohitgoel188.epubstudio</id>
     <name>EPUB Studio</name>
-    <vendor url="https://github.com/mohitgoel188/epub-studio">EPUB Studio</vendor>
+    <vendor url="https://github.com/mohitgoel188/epub-studio">mohitgoel188</vendor>
 
     <depends>com.intellij.modules.platform</depends>
     <!-- JCEF lives in the bundled Web Browser (JCEF) plugin; this module alias resolves to it. -->

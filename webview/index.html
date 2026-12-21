@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EPUB Studio</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header id="bar">
+      <button id="prev" type="button" title="Previous page (←)">‹</button>
+      <div id="titles">
+        <span id="book-title"></span>
+        <span id="chapter"></span>
+      </div>
+      <span id="progress"></span>
+      <button id="flow" type="button" title="Switch between pages and scrolling">Scroll</button>
+      <button id="next" type="button" title="Next page (→)">›</button>
+    </header>
+    <main id="stage">
+      <p id="status">Opening…</p>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

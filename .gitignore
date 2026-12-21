@@ -1,0 +1,15 @@
+.DS_Store
+.gradle
+.idea
+.intellijPlatform
+.kotlin
+build
+.worktrees
+*.hprof
+.claude/
+.run
+webview/node_modules/
+webview/dist/
+webview/*.tsbuildinfo
+/dist/
+.playwright-cli/

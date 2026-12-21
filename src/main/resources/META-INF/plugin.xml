@@ -1,0 +1,17 @@
+<!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
+<idea-plugin>
+    <id>io.github.mohitgoel188.epubstudio</id>
+    <name>EPUB Studio</name>
+    <vendor url="https://github.com/mohitgoel188/epub-studio">EPUB Studio</vendor>
+
+    <depends>com.intellij.modules.platform</depends>
+    <!-- JCEF lives in the bundled Web Browser (JCEF) plugin; this module alias resolves to it. -->
+    <depends>com.intellij.modules.jcef</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="EPUB" implementationClass="io.github.mohitgoel188.epubstudio.EpubFileType"
+                  fieldName="INSTANCE" extensions="epub"/>
+        <fileEditorProvider implementation="io.github.mohitgoel188.epubstudio.EpubEditorProvider"/>
+        <notificationGroup id="EPUB Studio" displayType="BALLOON"/>
+    </extensions>
+</idea-plugin>

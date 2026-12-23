@@ -39,6 +39,9 @@ sealed interface HostMessage {
     /** Bookmarks and highlights changed; [json] is the page's whole annotations object. */
     data class Annotations(val json: String) : HostMessage
 
+    /** Something the page noticed and corrected; logged for diagnosis only. */
+    data class Diagnostic(val message: String) : HostMessage
+
     companion object {
         const val MAX_COPY_TEXT_LENGTH = 200_000
         const val MAX_ANNOTATIONS_LENGTH = 4 * 1024 * 1024
@@ -62,6 +65,7 @@ sealed interface HostMessage {
                 "open-link" -> obj.string("href")?.takeIf { it.length <= MAX_HREF_LENGTH }?.let(::OpenLink)
                 "copy-image" -> obj.string("dataUrl")?.let(::CopyImage)
                 "save-image" -> obj.string("dataUrl")?.let { SaveImage(obj.string("name").orEmpty(), it) }
+                "diagnostic" -> obj.string("message")?.take(500)?.let(::Diagnostic)
                 "copy-text" -> obj.string("text")?.takeIf { it.isNotEmpty() && it.length <= MAX_COPY_TEXT_LENGTH }?.let(::CopyText)
                 "annotations" -> obj.get("annotations")
                     ?.takeIf { it.isJsonObject }

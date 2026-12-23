@@ -100,6 +100,7 @@ class EpubReaderEditor(
             is HostMessage.CopyImage -> onEdt { actions.copyImage(message.dataUrl) }
             is HostMessage.SaveImage -> onEdt { actions.saveImage(message.name, message.dataUrl) }
             is HostMessage.CopyText -> onEdt { actions.copyText(message.text) }
+            is HostMessage.Diagnostic -> thisLogger().info("EPUB Studio reader (${file.name}): ${message.message}")
             is HostMessage.Annotations -> saveAnnotations(message.json)
         }
     }

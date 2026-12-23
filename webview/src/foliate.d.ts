@@ -20,6 +20,8 @@ declare module "foliate-js/view.js" {
   }
 
   export interface Renderer extends HTMLElement {
+    start?: number;
+    size?: number;
     setStyles?(css: string): void;
   }
 

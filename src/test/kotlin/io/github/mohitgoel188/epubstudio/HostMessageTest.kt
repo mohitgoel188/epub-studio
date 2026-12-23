@@ -56,6 +56,7 @@ class HostMessageTest {
             HostMessage.parse("""{"type":"annotations","annotations":{"version":1,"bookmarks":[]}}"""),
         )
         assertNull(HostMessage.parse("""{"type":"annotations","annotations":[]}"""))
+        assertEquals(HostMessage.Diagnostic("page misaligned"), HostMessage.parse("""{"type":"diagnostic","message":"page misaligned"}"""))
     }
 
     @Test

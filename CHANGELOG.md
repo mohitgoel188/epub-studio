@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-23
+
+### Fixed
+
+- Arrow keys stopped turning pages (stuck, looping or going backwards) after the progress slider
+  had been clicked: the slider kept keyboard focus and moved itself instead. Page keys now always
+  turn pages, and the slider only moves the book when it is dragged
+- Clicking back into the book after using the slider no longer jumps to the slider's position
+- Key presses during a page turn were dropped; they now queue (a held key keeps turning pages)
+- Toolbar buttons no longer keep keyboard focus after a click
+- If a page is ever left between two page positions, it is snapped back and the IDE log says so
+
 ## [0.3.0] - 2026-12-21
 
 First public release. Requires a JetBrains IDE 2026.3 (build 263) or newer.

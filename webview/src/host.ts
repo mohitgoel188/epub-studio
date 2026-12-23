@@ -12,7 +12,8 @@ export type HostMessage =
   | { type: "copy-image"; dataUrl: string }
   | { type: "save-image"; name: string; dataUrl: string }
   | { type: "copy-text"; text: string }
-  | { type: "annotations"; annotations: Annotations };
+  | { type: "annotations"; annotations: Annotations }
+  | { type: "diagnostic"; message: string };
 
 export interface Theme {
   dark: boolean;

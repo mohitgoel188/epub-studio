@@ -6,6 +6,7 @@ import { announceReady, sendToHost, type StartOptions, type Theme } from "./host
 import { attachImageHandlers, originalDataUrl, pngDataUrl, saveName } from "./images";
 import { actionForKey, type KeyAction } from "./keys";
 import { ImageViewer } from "./lightbox";
+import { createNavQueue, pageOffset, SLIDER_KEYS } from "./nav";
 import { normaliseSettings, type ReaderSettings, rendererAttributes, settingsCss } from "./settings";
 import { NotesController } from "./notes";
 import { SearchPanel } from "./searchPanel";
@@ -94,11 +95,41 @@ const viewer = new ImageViewer($<HTMLElement>("lightbox"), {
   },
 });
 
-function run(action: KeyAction): void {
+function debounce<A extends unknown[]>(fn: (...args: A) => void, ms: number): (...args: A) => void {
+  let timer = 0;
+  return (...args) => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => fn(...args), ms);
+  };
+}
+
+const turns = createNavQueue<KeyAction>(async (action) => {
   if (!view) return;
   const go = { left: view.goLeft, right: view.goRight, prev: view.prev, next: view.next }[action];
-  void go.call(view);
+  await go.call(view);
+});
+
+function run(action: KeyAction): void {
+  turns.push(action);
 }
+
+/**
+ * Safety net: in paginated mode the view must sit on a page boundary. If it ever does not (seen
+ * once in the IDE, not reproduced in a browser), re-anchor to the current location and tell the
+ * IDE log, so the cause can be traced.
+ */
+let lastSnap = 0;
+const SNAP_TOLERANCE_PX = 2;
+const checkAlignment = debounce(() => {
+  const r = view?.renderer as (HTMLElement & { start?: number; size?: number }) | undefined;
+  if (!view || !r || settings.flow !== "paginated" || turns.busy || scrubbing) return;
+  const offset = pageOffset(r.start ?? 0, r.size ?? 0);
+  if (offset <= SNAP_TOLERANCE_PX || Date.now() - lastSnap < 2000) return;
+  lastSnap = Date.now();
+  sendToHost({ type: "diagnostic", message: `page misaligned by ${Math.round(offset)}px of ${Math.round(r.size ?? 0)}px; re-anchored` });
+  const cfi = view.lastLocation?.cfi;
+  if (cfi) void view.goTo(cfi);
+}, 250);
 
 function onKeydown(event: KeyboardEvent): void {
   if (viewer.isOpen) return;
@@ -143,13 +174,6 @@ function openSearch(): void {
   search.focus();
 }
 
-function debounce<A extends unknown[]>(fn: (...args: A) => void, ms: number): (...args: A) => void {
-  let timer = 0;
-  return (...args) => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => fn(...args), ms);
-  };
-}
 const reportLocation = debounce((cfi: string, fraction: number) => sendToHost({ type: "relocate", cfi, fraction }), RELOCATE_DEBOUNCE_MS);
 
 async function open(bookUrl: string, started: Promise<StartOptions>): Promise<void> {
@@ -180,6 +204,7 @@ async function open(bookUrl: string, started: Promise<StartOptions>): Promise<vo
     markToc(detail.tocItem?.href);
     notes?.relocated(detail);
     if (detail.cfi) reportLocation(detail.cfi, detail.fraction);
+    checkAlignment();
   });
   reader.addEventListener("external-link", (event) => {
     event.preventDefault(); // the IDE asks before opening anything outside the book
@@ -225,13 +250,29 @@ $("next").addEventListener("click", () => run("right"));
 tocToggle.addEventListener("click", () => setSidebarOpen(sidebar.hidden));
 $("search-toggle").addEventListener("click", openSearch);
 sidebar.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab as Tab)));
+// The slider is for dragging only. Page keys pressed while it has focus turn pages, as they do
+// everywhere else: as a range input it used to eat them, re-jump to its own position and get stuck.
+scrubber.addEventListener("keydown", (event) => {
+  if (!SLIDER_KEYS.has(event.key)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const action = actionForKey(event);
+  if (action) run(action);
+});
 scrubber.addEventListener("input", () => {
   scrubbing = true;
   $("progress").textContent = formatProgress(Number(scrubber.value) / 1000);
 });
 scrubber.addEventListener("change", () => {
+  // "change" also fires on blur; only a real drag moves the book.
+  if (!scrubbing) return;
   scrubbing = false;
   void view?.goToFraction(Number(scrubber.value) / 1000);
+  scrubber.blur();
+});
+// Toolbar buttons should not keep keyboard focus after a mouse click (Space would re-press them).
+$("bar").addEventListener("mousedown", (event) => {
+  if ((event.target as Element).closest("button")) event.preventDefault();
 });
 
 open(params.get("book") ?? "/book.epub", started).catch((error: unknown) => {
